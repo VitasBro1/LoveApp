@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="ru" data-theme="romance">
+<head>
+  <meta charset="UTF-8" />
+  <!-- viewport-fit=cover + SafeArea — чтобы контент не лез под «челку» iPhone -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+
+  <!-- PWA: цвет темы и мета-теги для iOS -->
+  <meta name="theme-color" content="#ff6b8a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Наше время" />
+  <meta name="apple-touch-icon" content="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="512x512" href="icons/icon-512.png" />
+
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
+  <link rel="manifest" href="manifest.webmanifest" />
+
+  <!-- Единственная внешняя зависимость — шрифт Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="styles.css" />
+  <title>Наше время вместе ❤️</title>
+</head>
+<body>
+  <!-- Декоративные слои (не перехватывают касания) -->
+  <div class="floating-layer" id="floatingLayer" aria-hidden="true"></div>
+  <div class="burst-layer" id="burstLayer" aria-hidden="true"></div>
+
+  <!-- ===================== Онбординг ===================== -->
+  <section class="screen onboarding" id="onboarding" aria-labelledby="onboardingTitle">
+    <div class="card onboarding-card">
+      <div class="big-emoji" aria-hidden="true">💞</div>
+      <h1 id="onboardingTitle">Наше время вместе</h1>
+      <p class="muted">Укажи дату и время, когда началась наша история.</p>
+
+      <label class="field-label" for="startDateInput">Дата и время начала</label>
+      <input class="input" type="datetime-local" id="startDateInput" />
+
+      <button class="btn btn-primary" id="startBtn" type="button">Начать ❤️</button>
+      <p class="hint">Всё хранится только на твоём телефоне.</p>
+    </div>
+  </section>
+
+  <!-- ===================== Приветствие после онбординга ===================== -->
+  <div class="welcome" id="welcome" role="status" aria-live="polite" hidden>
+    <div class="welcome-heart" aria-hidden="true">❤️</div>
+    <p>Привет! Это наше с тобой приложение ❤️</p>
+  </div>
+
+  <!-- ===================== Главный экран ===================== -->
+  <main class="screen app" id="app" hidden>
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-heart" aria-hidden="true">❤️</span>
+        <span>Наше время</span>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn" id="themeBtn" type="button" title="Переключить тему" aria-label="Переключить тему">🌙</button>
+        <button class="icon-btn" id="musicBtn" type="button" title="Музыка: выбрать файл или включить" aria-label="Музыка: выбрать файл или включить" aria-pressed="false">🎵</button>
+        <button class="icon-btn" id="settingsBtn" type="button" title="Изменить дату" aria-label="Изменить дату">⚙️</button>
+        <button class="icon-btn" id="installBtn" type="button" title="Как установить на телефон" aria-label="Как установить на телефон">📲</button>
+      </div>
+    </header>
+
+    <!-- Музыка: подсказка с именем файла и смена трека -->
+    <div class="music-row">
+      <button class="music-hint" id="musicHint" type="button" title="Включить или выключить музыку">🎵 добавьте свой mp3</button>
+      <button class="mini-link" id="changeMusicBtn" type="button" hidden>сменить</button>
+    </div>
+
+    <section class="card hero" aria-labelledby="daysCaption">
+      <!-- Фотографии пары -->
+      <div class="couple">
+        <button class="photo-btn" id="guyBtn" type="button" aria-label="Загрузить фото парня">
+          <span class="photo-placeholder" id="guyPlaceholder" aria-hidden="true">🧑</span>
+          <img id="guyImg" alt="Фото парня" hidden />
+          <span class="photo-label">он</span>
+        </button>
+
+        <div class="heart-pulse" aria-hidden="true">❤️</div>
+
+        <button class="photo-btn" id="girlBtn" type="button" aria-label="Загрузить фото девушки">
+          <span class="photo-placeholder" id="girlPlaceholder" aria-hidden="true">👩</span>
+          <img id="girlImg" alt="Фото девушки" hidden />
+          <span class="photo-label">она</span>
+        </button>
+      </div>
+
+      <p class="hero-caption" id="daysCaption">Мы вместе уже</p>
+      <div class="days-hero"><span id="daysBig">0</span> <span class="days-word">дней</span></div>
+      <p class="start-line">
+        с <span id="startDateLabel">—</span>
+        <button class="mini-link" id="editDateBtn" type="button">✏️ изменить</button>
+      </p>
+
+      <!-- Живой счётчик -->
+      <div class="timer" aria-label="Счётчик времени вместе">
+        <div class="time-unit"><span class="time-value" id="daysValue">0</span><span class="time-label">дней</span></div>
+        <div class="time-unit"><span class="time-value" id="hoursValue">0</span><span class="time-label">часов</span></div>
+        <div class="time-unit"><span class="time-value" id="minutesValue">0</span><span class="time-label">минут</span></div>
+        <div class="time-unit"><span class="time-value" id="secondsValue">0</span><span class="time-label">секунд</span></div>
+      </div>
+
+      <button class="btn btn-heart" id="sendHeartBtn" type="button">✨ Отправить сердечко</button>
+    </section>
+
+    <!-- Месяцы и годовщина -->
+    <section class="card duo-card" aria-label="Месяцы и годовщина">
+      <div class="duo-item">
+        <div class="duo-emoji" aria-hidden="true">🎂</div>
+        <div>
+          <div class="duo-label">Месяцев вместе</div>
+          <div class="duo-value" id="monthsValue">0</div>
+          <div class="duo-sub" id="monthsWord">месяцев</div>
+        </div>
+      </div>
+      <div class="duo-divider" aria-hidden="true"></div>
+      <div class="duo-item">
+        <div class="duo-emoji" aria-hidden="true">🕯️</div>
+        <div>
+          <div class="duo-label">Следующая годовщина</div>
+          <div class="duo-value duo-value-date" id="annivDate">—</div>
+          <div class="duo-sub" id="annivDays">—</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Случайная цитата -->
+    <section class="card quote-card">
+      <div class="card-title">💌 Небольшое напоминание</div>
+      <p class="quote-text" id="quoteText">Загрузка нежного слова…</p>
+      <button class="btn btn-ghost" id="nextQuoteBtn" type="button">Ещё 💌</button>
+    </section>
+
+    <!-- Достижения -->
+    <section class="card achievements">
+      <div class="card-title">📊 Наши достижения</div>
+
+      <div class="achievement" id="ach100Item">
+        <span class="ach-emoji" aria-hidden="true">🏅</span>
+        <div class="ach-main">
+          <div class="ach-row"><span class="ach-name">100 дней</span><span class="ach-status" id="ach100Status">—</span></div>
+          <div class="ach-bar"><i id="ach100Bar"></i></div>
+        </div>
+      </div>
+
+      <div class="achievement" id="ach500Item">
+        <span class="ach-emoji" aria-hidden="true">💎</span>
+        <div class="ach-main">
+          <div class="ach-row"><span class="ach-name">500 дней</span><span class="ach-status" id="ach500Status">—</span></div>
+          <div class="ach-bar"><i id="ach500Bar"></i></div>
+        </div>
+      </div>
+
+      <div class="achievement" id="achYearItem">
+        <span class="ach-emoji" aria-hidden="true">🎖️</span>
+        <div class="ach-main">
+          <div class="ach-row"><span class="ach-name">1 год</span><span class="ach-status" id="achYearStatus">—</span></div>
+          <div class="ach-bar"><i id="achYearBar"></i></div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">Сделано с любовью <span aria-hidden="true">❤️</span></footer>
+  </main>
+
+  <!-- ===================== Модальное окно: дата ===================== -->
+  <div class="modal" id="settingsModal" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <button class="modal-close" type="button" data-close aria-label="Закрыть">✕</button>
+      <h2 id="settingsTitle">Изменить дату</h2>
+      <p class="muted">Наша история начнётся заново с выбранной даты.</p>
+      <label class="field-label" for="editDateInput">Дата и время</label>
+      <input class="input" type="datetime-local" id="editDateInput" />
+      <button class="btn btn-primary" id="saveDateBtn" type="button">Сохранить</button>
+    </div>
+  </div>
+
+  <!-- ===================== Модальное окно: установка ===================== -->
+  <div class="modal" id="installModal" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-card install-card" role="dialog" aria-modal="true" aria-labelledby="installTitle">
+      <button class="modal-close" type="button" data-close aria-label="Закрыть">✕</button>
+      <h2 id="installTitle">Как установить на телефон 📲</h2>
+      <p class="muted">Установи приложение на главный экран — оно будет открываться без адресной строки и работать офлайн.</p>
+
+      <button class="btn btn-primary btn-install-now" id="installNowBtn" type="button" hidden>Установить сейчас ⬇️</button>
+
+      <div class="instructions">
+        <h3>Android (Samsung Internet или Google Chrome)</h3>
+        <ul>
+          <li>Открой приложение в <strong>Samsung Internet</strong> или <strong>Google Chrome</strong>.</li>
+          <li><strong>Samsung Internet</strong>: в адресной строке появится иконка «+». Нажми на неё и выбери «На главный экран». Либо меню (три точки) → «Добавить на главный экран».</li>
+          <li><strong>Google Chrome</strong>: три точки в правом верхнем углу → «Установить приложение» или «Добавить на главный экран».</li>
+          <li>После установки приложение откроется на весь экран без адресной строки.</li>
+        </ul>
+
+        <h3>iPhone (только Safari)</h3>
+        <ul>
+          <li><strong>Важно: на iPhone установка возможна только через Safari.</strong> Google Chrome и другие браузеры на iOS не поддерживают установку PWA на главный экран.</li>
+          <li>Открой приложение в <strong>Safari</strong>.</li>
+          <li>Нажми кнопку «Поделиться» (квадрат со стрелкой вверх).</li>
+          <li>Прокрути вниз и выбери «На экран "Домой"».</li>
+          <li>Нажми «Добавить». Иконка появится на главном экране.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Скрытые input для выбора фотографий и музыки -->
+  <input type="file" id="guyFile" accept="image/*" hidden />
+  <input type="file" id="girlFile" accept="image/*" hidden />
+  <input type="file" id="musicFile" accept="audio/*,.mp3,.m4a,.ogg,.wav,.aac" hidden />
+
+  <!-- Аудио без контролов: управляется кнопкой 🎵 -->
+  <audio id="bgMusic" loop preload="auto" hidden></audio>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
